@@ -50,9 +50,12 @@
       .price-badge{ font-weight:700; background:#f8f9fa; color:#212529; padding:.35rem .6rem; border-radius:.5rem; }
       .muted-sm{ color:var(--muted); font-size:.95rem; }
       footer a{ color:inherit; text-decoration:none; }
-      @media (max-width:576px){
-        .card-img-top{ height:140px; }
-      }
+      .menu-grid { display:grid; grid-template-columns: 1fr 1fr; gap: .75rem; }
+      .menu-item { display:flex; justify-content:space-between; align-items:center; padding:.6rem .8rem; }
+      .menu-item strong { font-size:1rem; }
+      .menu-cat { font-weight:600; margin-bottom:.5rem; }
+      .controls { gap:.5rem; display:flex; flex-wrap:wrap; align-items:center; }
+      @media (max-width:768px){ .menu-grid { grid-template-columns:1fr; } .card-img-top{ height:140px; } }
     </style>
   </head>
   <body data-bs-spy="scroll" data-bs-target="#navbarNav" data-bs-offset="80" tabindex="0">
@@ -151,17 +154,111 @@
 
     <hr class="my-5">
 
-    <h3 class="mb-3">單點與組合</h3>
-    <div class="row g-3">
-      <div class="col-md-4">
-        <ul class="list-group">
-          <li class="list-group-item d-flex justify-content-between align-items-center">特選牛肉片 <span class="badge bg-secondary">180</span></li>
-          <li class="list-group-item d-flex justify-content-between align-items-center">手工花枝漿 <span class="badge bg-secondary">140</span></li>
-          <li class="list-group-item d-flex justify-content-between align-items-center">時令蔬菜盤 <span class="badge bg-secondary">120</span></li>
-        </ul>
+    <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap">
+      <h3 class="mb-0">單點與組合</h3>
+      <div class="controls">
+        <label class="muted-sm me-2">分類：</label>
+        <select id="filterCat" class="form-select form-select-sm" style="width:auto;">
+          <option value="all">全部</option>
+          <option value="meat">肉品</option>
+          <option value="seafood">海鮮</option>
+          <option value="veg">蔬菜/豆製品</option>
+          <option value="carb">主食</option>
+          <option value="combo">組合</option>
+        </select>
+
+        <label class="muted-sm ms-2">排序：</label>
+        <select id="sortBy" class="form-select form-select-sm" style="width:auto;">
+          <option value="default">建議排序</option>
+          <option value="price-asc">價格由低到高</option>
+          <option value="price-desc">價格由高到低</option>
+        </select>
       </div>
-      <div class="col-md-8">
-        <p class="muted-sm mb-0">備註：可加價升級為雙湯鴛鴦鍋（+120 元）。餐點可做低鈉或兒童份量。遇假日建議提前預約。</p>
+    </div>
+
+    <div class="row g-3">
+      <div class="col-md-5">
+        <div class="card mb-3">
+          <div class="card-body">
+            <h5 class="menu-cat">單點清單</h5>
+            <div id="singleList" class="menu-grid" role="list">
+              <!-- items as data elements for easier sorting/filtering -->
+              <div class="menu-item" data-cat="meat" data-price="180" role="listitem"><strong>特選牛肉片</strong><span class="price-badge">180</span></div>
+              <div class="menu-item" data-cat="meat" data-price="160" role="listitem"><strong>松阪豬</strong><span class="price-badge">160</span></div>
+              <div class="menu-item" data-cat="meat" data-price="140" role="listitem"><strong>梅花豬</strong><span class="price-badge">140</span></div>
+              <div class="menu-item" data-cat="meat" data-price="140" role="listitem"><strong>手工花枝漿</strong><span class="price-badge">140</span></div>
+
+              <div class="menu-item" data-cat="seafood" data-price="220" role="listitem"><strong>鮮蝦盤（6隻）</strong><span class="price-badge">220</span></div>
+              <div class="menu-item" data-cat="seafood" data-price="360" role="listitem"><strong>海鮮綜合盤</strong><span class="price-badge">360</span></div>
+
+              <div class="menu-item" data-cat="veg" data-price="120" role="listitem"><strong>時令蔬菜盤</strong><span class="price-badge">120</span></div>
+              <div class="menu-item" data-cat="veg" data-price="110" role="listitem"><strong>綜合菇盤</strong><span class="price-badge">110</span></div>
+              <div class="menu-item" data-cat="veg" data-price="90" role="listitem"><strong>豆腐拼盤（手工豆腐/凍豆腐）</strong><span class="price-badge">90</span></div>
+
+              <div class="menu-item" data-cat="carb" data-price="120" role="listitem"><strong>手工水餃（8顆）</strong><span class="price-badge">120</span></div>
+              <div class="menu-item" data-cat="carb" data-price="30" role="listitem"><strong>王子麵 / 烏龍麵 / 白飯</strong><span class="price-badge">30</span></div>
+
+              <div class="menu-item" data-cat="meat" data-price="200" role="listitem"><strong>養生藥膳雞湯（小）</strong><span class="price-badge">200</span></div>
+            </div>
+            <p class="muted-sm mt-3 mb-0">備註：價格為單價，組合另計。若有過敏請於點餐或訂位時告知。</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-md-7">
+        <h5 class="mb-3">特色組合 / 推薦餐</h5>
+        <div id="comboList" class="mb-3">
+          <div class="card mb-2" data-cat="combo" data-price="880">
+            <div class="card-body d-flex justify-content-between align-items-start">
+              <div>
+                <strong>雙人海陸組</strong>
+                <div class="muted-sm">川味麻辣或昆布清湯 + 特選牛肉 200g + 鮮蝦盤 + 時令蔬菜盤</div>
+              </div>
+              <span class="price-badge">880</span>
+            </div>
+          </div>
+
+          <div class="card mb-2" data-cat="combo" data-price="1800">
+            <div class="card-body d-flex justify-content-between align-items-start">
+              <div>
+                <strong>家庭四人分享組</strong>
+                <div class="muted-sm">雙湯鴛鴦鍋 + 牛肉盤 + 松阪豬 + 海鮮綜合盤 + 兩份時蔬 + 甜點</div>
+              </div>
+              <span class="price-badge">1,800</span>
+            </div>
+          </div>
+
+          <div class="card mb-2" data-cat="combo" data-price="650">
+            <div class="card-body d-flex justify-content-between align-items-start">
+              <div>
+                <strong>蔬食雙人組（素）</strong>
+                <div class="muted-sm">昆布清湯 + 時令蔬菜盤 + 豆腐拼盤 + 綜合菇盤</div>
+              </div>
+              <span class="price-badge">650</span>
+            </div>
+          </div>
+
+          <div class="card" data-cat="combo" data-price="0">
+            <div class="card-body d-flex justify-content-between align-items-start">
+              <div>
+                <strong>加點推薦</strong>
+                <div class="muted-sm">手工辣醬、招牌油蔥、升級海鮮或加量配菜（加價）</div>
+              </div>
+              <span class="muted-sm">詳情請洽服務人員</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-body">
+            <h6 class="mb-2">快速建議</h6>
+            <ul class="muted-sm mb-0">
+              <li>想吃海鮮推薦搭昆布清湯、想補身選藥膳鍋。</li>
+              <li>可升級為雙湯鴛鴦鍋（+120 元）。</li>
+              <li>假日建議提前預約，遇食物過敏請告知服務人員。</li>
+            </ul>
+          </div>
+        </div>
       </div>
     </div>
   </section>
@@ -261,7 +358,7 @@
 <!-- Scripts -->
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js" defer></script>
 <script>
-  // 表單簡單驗證與示意送出（替換成實際後端 API）
+  // 表單驗證與示意送出
   (function(){
     'use strict';
     const form = document.getElementById('bookingForm');
@@ -271,8 +368,6 @@
         form.classList.add('was-validated');
         return;
       }
-      // 範例：採用 fetch 傳到 /api/book（需自己實作）
-      // fetch('/api/book', { method:'POST', body: new FormData(form) })...
       alert('訂位已送出，我們會盡快與您確認（示意提示）');
       form.reset();
       form.classList.remove('was-validated');
@@ -281,6 +376,39 @@
     // 啟用 scrollspy（Bootstrap）
     const navEl = document.querySelector('#navbarNav');
     if(navEl){ new bootstrap.ScrollSpy(document.body, { target: '#navbarNav', offset: 80 }); }
+  })();
+
+  // 單點列表 篩選與排序（前端示意）
+  (function(){
+    const list = Array.from(document.querySelectorAll('#singleList .menu-item'));
+    const combos = Array.from(document.querySelectorAll('#comboList .card'));
+    const filter = document.getElementById('filterCat');
+    const sortBy = document.getElementById('sortBy');
+
+    function applyFilter(){
+      const cat = filter.value;
+      list.forEach(el => {
+        el.style.display = (cat === 'all' || el.dataset.cat === cat) ? '' : 'none';
+      });
+      combos.forEach(c => {
+        c.style.display = (cat === 'all' || cat === 'combo' || cat === 'combo' && c.dataset.cat === cat) ? (cat === 'all' || cat === 'combo' ? '' : 'none') : (cat === 'all' ? '' : (cat === 'combo' ? '' : 'none'));
+      });
+    }
+
+    function applySort(){
+      const mode = sortBy.value;
+      if(mode === 'default') return;
+      const asc = mode === 'price-asc';
+      const parent = document.getElementById('singleList');
+      const items = list.slice().sort((a,b) => asc ? a.dataset.price - b.dataset.price : b.dataset.price - a.dataset.price);
+      items.forEach(i => parent.appendChild(i));
+    }
+
+    filter.addEventListener('change', () => { applyFilter(); });
+    sortBy.addEventListener('change', () => { applySort(); });
+
+    // 初始化
+    applyFilter();
   })();
 </script>
   </body>
